@@ -1,14 +1,9 @@
 package ast;
 
-import types.*;
-
 public abstract class AstExp extends AstNode
 {
-	/***********************************************/
-	/* The default semantic action for an AST node */
-	/***********************************************/
-	public Type semantMe()
+	protected AstExp(int line)
 	{
-		return null;
+		super(line);
 	}
 }

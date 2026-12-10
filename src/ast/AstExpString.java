@@ -1,45 +1,28 @@
 package ast;
-
 import types.*;
+import symboltable.*;
 
+/* exp ::= STRING                                                    */
+/* value is the token text as the lexer returns it, quotes included. */
 public class AstExpString extends AstExp
 {
 	public String value;
-	
-	/******************/
-	/* CONSTRUCTOR(S) */
-	/******************/
-	public AstExpString(String value)
-	{
-		/******************************/
-		/* SET A UNIQUE SERIAL NUMBER */
-		/******************************/
-		serialNumber = AstNodeSerialNumber.getFresh();
 
-		System.out.format("====================== exp -> STRING( %s )\n", value);
+	public AstExpString(String value, int line)
+	{
+		super(line);
 		this.value = value;
 	}
 
-	/******************************************************/
-	/* The printing message for a STRING EXP AST node */
-	/******************************************************/
 	public void printMe()
 	{
-		/*******************************/
-		/* AST NODE TYPE = AST STRING EXP */
-		/*******************************/
-		System.out.format("AST NODE STRING( %s )\n",value);
-
-		/***************************************/
-		/* PRINT Node to AST GRAPHVIZ DOT file */
-		/***************************************/
-		AstGraphviz.getInstance().logNode(
-                serialNumber,
-			String.format("STRING\n%s",value.replace('"','\'')));
+		/* Drop the quotes: a raw " would break the graphviz label */
+		logNode("STRING(" + value.replace("\"", "") + ")");
 	}
 
 	public Type semantMe()
 	{
-		return TypeString.getInstance();
+		// TODO
+		return null;
 	}
 }

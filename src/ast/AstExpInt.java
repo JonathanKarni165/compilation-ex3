@@ -1,41 +1,20 @@
 package ast;
-
 import types.*;
 
+/* exp ::= [ MINUS ] INT  (for MINUS INT, pass the negated value) */
 public class AstExpInt extends AstExp
 {
 	public int value;
-	
-	/******************/
-	/* CONSTRUCTOR(S) */
-	/******************/
-	public AstExpInt(int value)
-	{
-		/******************************/
-		/* SET A UNIQUE SERIAL NUMBER */
-		/******************************/
-		serialNumber = AstNodeSerialNumber.getFresh();
 
-		System.out.format("====================== exp -> INT( %d )\n", value);
+	public AstExpInt(int value, int line)
+	{
+		super(line);
 		this.value = value;
 	}
 
-	/************************************************/
-	/* The printing message for an INT EXP AST node */
-	/************************************************/
 	public void printMe()
 	{
-		/*******************************/
-		/* AST NODE TYPE = AST INT EXP */
-		/*******************************/
-		System.out.format("AST NODE INT( %d )\n",value);
-
-		/***************************************/
-		/* PRINT Node to AST GRAPHVIZ DOT file */
-		/***************************************/
-		AstGraphviz.getInstance().logNode(
-                serialNumber,
-			String.format("INT(%d)",value));
+		logNode("INT(" + value + ")");
 	}
 
 	public Type semantMe()

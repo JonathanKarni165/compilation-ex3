@@ -74,10 +74,6 @@ public class SymbolTable
 		/****************************************/
 		table[hashValue] = e;
 		
-		/**************************/
-		/* [6] Print Symbol Table */
-		/**************************/
-		printMe();
 	}
 
 	/***********************************************/
@@ -98,6 +94,20 @@ public class SymbolTable
 		return null;
 	}
 
+	public boolean findInCurrentScope(String name) 
+	{
+		SymbolTableEntry e;
+				
+		for (e = top; e != null && !e.name.equals("SCOPE-BOUNDARY"); e = e.prevtop)
+		{
+			if (name.equals(e.name))
+			{
+				return true;
+			}
+		}
+		return false;
+	}
+
 	/***************************************************************************/
 	/* begine scope = Enter the <SCOPE-BOUNDARY> element to the data structure */
 	/***************************************************************************/
@@ -113,10 +123,6 @@ public class SymbolTable
 			"SCOPE-BOUNDARY",
 			new TypeForScopeBoundaries("NONE"));
 
-		/*********************************************/
-		/* Print the symbol table after every change */
-		/*********************************************/
-		printMe();
 	}
 
 	/********************************************************************************/
@@ -141,10 +147,6 @@ public class SymbolTable
 		topIndex = topIndex -1;
 		top = top.prevtop;
 
-		/*********************************************/
-		/* Print the symbol table after every change */		
-		/*********************************************/
-		printMe();
 	}
 	
 	public static int n=0;
@@ -252,6 +254,7 @@ public class SymbolTable
 			/*****************************************/
 			instance.enter("int",   TypeInt.getInstance());
 			instance.enter("string", TypeString.getInstance());
+			instance.enter("void", TypeVoid.getInstance());
 
 			/*************************************/
 			/* [2] How should we handle void ??? */
@@ -267,6 +270,15 @@ public class SymbolTable
 					"PrintInt",
 					new TypeList(
 						TypeInt.getInstance(),
+						null)));
+			
+			instance.enter(
+				"PrintString",
+				new TypeFunction(
+					TypeVoid.getInstance(),
+					"PrintString",
+					new TypeList(
+						TypeString.getInstance(),
 						null)));
 			
 		}

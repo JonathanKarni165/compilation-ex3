@@ -1,50 +1,28 @@
 package ast;
+import types.*;
+import symboltable.*;
 
+/* stmt ::= RETURN [ exp ] SEMICOLON */
+/* exp is null for a bare "return;"  */
 public class AstStmtReturn extends AstStmt
 {
-	/****************/
-	/* DATA MEMBERS */
-	/****************/
 	public AstExp exp;
 
-	/*******************/
-	/*  CONSTRUCTOR(S) */
-	/*******************/
-	public AstStmtReturn(AstExp exp)
+	public AstStmtReturn(AstExp exp, int line)
 	{
-		/******************************/
-		/* SET A UNIQUE SERIAL NUMBER */
-		/******************************/
-		serialNumber = AstNodeSerialNumber.getFresh();
-
+		super(line);
 		this.exp = exp;
 	}
 
-	/********************************************************/
-	/* The printing message for a return statement AST node */
-	/********************************************************/
 	public void printMe()
 	{
-		/***********************************/
-		/* AST NODE TYPE = AST RETURN STMT */
-		/***********************************/
-		System.out.print("AST NODE STMT RETURN\n");
+		logNode("RETURN");
+		printChild(exp);
+	}
 
-		/*****************************/
-		/* RECURSIVELY PRINT exp ... */
-		/*****************************/
-		if (exp != null) exp.printMe();
-
-		/***************************************/
-		/* PRINT Node to AST GRAPHVIZ DOT file */
-		/***************************************/
-		AstGraphviz.getInstance().logNode(
-                serialNumber,
-			"RETURN");
-
-		/****************************************/
-		/* PRINT Edges to AST GRAPHVIZ DOT file */
-		/****************************************/
-		if (exp != null) AstGraphviz.getInstance().logEdge(serialNumber,exp.serialNumber);
+	public Type semantMe()
+	{
+		// TODO
+		return null;
 	}
 }

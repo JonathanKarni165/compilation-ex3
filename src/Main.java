@@ -1,75 +1,33 @@
-   
 import java.io.*;
-import java.io.PrintWriter;
-import java_cup.runtime.Symbol;
 import ast.*;
 
-public class Main
-{
-	static public void main(String argv[])
-	{
-		Lexer l;
-		Parser p;
-		Symbol s;
-		AstDecList ast;
-		FileReader fileReader;
-		PrintWriter fileWriter;
+public class Main {
+	static public void main(String argv[]) {
 		String inputFileName = argv[0];
 		String outputFileName = argv[1];
-		
-		try
-		{
-			/********************************/
-			/* [1] Initialize a file reader */
-			/********************************/
-			fileReader = new FileReader(inputFileName);
+		String result;
 
-			/********************************/
-			/* [2] Initialize a file writer */
-			/********************************/
-			fileWriter = new PrintWriter(outputFileName);
-			
-			/******************************/
-			/* [3] Initialize a new lexer */
-			/******************************/
-			l = new Lexer(fileReader);
-			
-			/*******************************/
-			/* [4] Initialize a new parser */
-			/*******************************/
-			p = new Parser(l);
-
-			/***********************************/
-			/* [5] 3 ... 2 ... 1 ... Parse !!! */
-			/***********************************/
-			ast = (AstDecList) p.parse().value;
-			
-			/*************************/
-			/* [6] Print the AST ... */
-			/*************************/
-			ast.printMe();
-
-			/**************************/
-			/* [7] Semant the AST ... */
-			/**************************/
+		try {
+			Lexer l = new Lexer(new FileReader(inputFileName));
+			Parser p = new Parser(l);
+			AstProgram ast = (AstProgram) p.parse().value;
 			ast.semantMe();
-			
-			/*************************/
-			/* [8] Close output file */
-			/*************************/
-			fileWriter.close();
+			result = "OK";
+		} catch (Lexer.LexicalException e) {
+			result = "ERROR";
+		} catch (Parser.SyntaxError e) {
+			result = "ERROR(" + e.line + ")";
+		} catch (SemanticException e) {
+			result = "ERROR(" + e.line + ")";
+		} catch (Exception e) {
+			e.printStackTrace();
+			return;
+		}
 
-			/*************************************/
-			/* [9] Finalize AST GRAPHIZ DOT file */
-			/*************************************/
-			AstGraphviz.getInstance().finalizeFile();
-    	}
-			     
-		catch (Exception e)
-		{
+		try (PrintWriter writer = new PrintWriter(outputFileName)) {
+			writer.print(result);
+		} catch (Exception e) {
 			e.printStackTrace();
 		}
 	}
 }
-
-

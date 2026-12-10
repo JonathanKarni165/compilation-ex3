@@ -1,39 +1,28 @@
 package ast;
+import types.*;
+import symboltable.*;
 
+/* stmt ::= callExp SEMICOLON */
 public class AstStmtCall extends AstStmt
 {
-	/****************/
-	/* DATA MEMBERS */
-	/****************/
-	public AstExpCall callExp;
-	
-	/******************/
-	/* CONSTRUCTOR(S) */
-	/******************/
-	public AstStmtCall(AstExpCall callExp)
-	{
-		/******************************/
-		/* SET A UNIQUE SERIAL NUMBER */
-		/******************************/
-		serialNumber = AstNodeSerialNumber.getFresh();
+	public AstCallExp call;
 
-		this.callExp = callExp;
+	public AstStmtCall(AstCallExp call, int line)
+	{
+		super(line);
+		this.call = call;
 	}
-	
+
 	public void printMe()
 	{
-		callExp.printMe();
+		logNode("STMT\nCALL");
+		printChild(call);
+	}
 
-		/***************************************/
-		/* PRINT Node to AST GRAPHVIZ DOT file */
-		/***************************************/
-		AstGraphviz.getInstance().logNode(
-                serialNumber,
-			String.format("STMT\nCALL"));
-		
-		/****************************************/
-		/* PRINT Edges to AST GRAPHVIZ DOT file */
-		/****************************************/
-		AstGraphviz.getInstance().logEdge(serialNumber,callExp.serialNumber);
+	public Type semantMe()
+	{
+		/* A call used as a statement: check it, and discard its return type */
+		call.semantMe();
+		return null;
 	}
 }

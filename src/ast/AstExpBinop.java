@@ -1,90 +1,67 @@
 package ast;
-
 import types.*;
+import symboltable.*;
 
+/* exp ::= exp (PLUS | MINUS | TIMES | DIVIDE | LT | GT | EQ | AND | OR) exp */
 public class AstExpBinop extends AstExp
 {
-	int op;
+	/* Operator codes: pass one of these as the op argument */
+	public static final int PLUS   = 0;
+	public static final int MINUS  = 1;
+	public static final int TIMES  = 2;
+	public static final int DIVIDE = 3;
+	public static final int LT     = 4;
+	public static final int GT     = 5;
+	public static final int EQ     = 6;
+	public static final int AND    = 7;
+	public static final int OR     = 8;
+
+	private static final String[] OP_NAMES = {"+", "-", "*", "/", "<", ">", "=", "and", "or"};
+
 	public AstExp left;
 	public AstExp right;
-	
-	/******************/
-	/* CONSTRUCTOR(S) */
-	/******************/
-	public AstExpBinop(AstExp left, AstExp right, int op)
+	public int op;
+
+	public AstExpBinop(AstExp left, AstExp right, int op, int line)
 	{
-		/******************************/
-		/* SET A UNIQUE SERIAL NUMBER */
-		/******************************/
-		serialNumber = AstNodeSerialNumber.getFresh();
-
-		/***************************************/
-		/* PRINT CORRESPONDING DERIVATION RULE */
-		/***************************************/
-		System.out.print("====================== exp -> exp BINOP exp\n");
-
-		/*******************************/
-		/* COPY INPUT DATA MENBERS ... */
-		/*******************************/
+		super(line);
 		this.left = left;
 		this.right = right;
 		this.op = op;
 	}
-	
-	/*************************************************/
-	/* The printing message for a binop exp AST node */
-	/*************************************************/
+
 	public void printMe()
 	{
-		String sop="";
-		
-		/*********************************/
-		/* CONVERT OP to a printable sop */
-		/*********************************/
-		if (op == 0) {sop = "+";}
-		if (op == 1) {sop = "-";}
-		if (op == 3) {sop = "=";}
-
-		/**********************************/
-		/* AST NODE TYPE = AST BINOP EXP */
-		/*********************************/
-		System.out.print("AST NODE BINOP EXP\n");
-		System.out.format("BINOP EXP(%s)\n",sop);
-
-		/**************************************/
-		/* RECURSIVELY PRINT left + right ... */
-		/**************************************/
-		if (left != null) left.printMe();
-		if (right != null) right.printMe();
-
-		/***************************************/
-		/* PRINT Node to AST GRAPHVIZ DOT file */
-		/***************************************/
-		AstGraphviz.getInstance().logNode(
-                serialNumber,
-			String.format("BINOP(%s)",sop));
-		
-		/****************************************/
-		/* PRINT Edges to AST GRAPHVIZ DOT file */
-		/****************************************/
-		if (left  != null) AstGraphviz.getInstance().logEdge(serialNumber,left.serialNumber);
-		if (right != null) AstGraphviz.getInstance().logEdge(serialNumber,right.serialNumber);
+		logNode("BINOP(" + OP_NAMES[op] + ")");
+		printChild(left);
+		printChild(right);
 	}
 
-	public Type semantMe()
-	{
-		Type t1 = null;
-		Type t2 = null;
-		
-		if (left  != null) t1 = left.semantMe();
-		if (right != null) t2 = right.semantMe();
-		
-		if ((t1 == TypeInt.getInstance()) && (t2 == TypeInt.getInstance()))
-		{
-			return TypeInt.getInstance();
+	public Type semantMe() {
+
+		Type l = left.semantMe();   // if left has an error, it throws; we never get past here
+		Type r = right.semantMe();
+		TypeInt INT = TypeInt.getInstance();
+		TypeString STR = TypeString.getInstance();
+
+		// is equal - return 0/1
+		if (op == EQ) {
+			if (!TypeUtils.isComparable(l, r)) 
+				throw new SemanticException(line);
+				
+			return INT;
 		}
-		System.exit(0);
-		return null;
-	}
 
+		if (op == PLUS && l == STR && r == STR)
+			return STR;
+
+		// rest of the operators are only for integers
+		if (l != INT || r != INT) 
+			throw new SemanticException(line);
+
+		// devide by zero
+		if (op == DIVIDE && right instanceof AstExpInt && ((AstExpInt) right).value == 0)
+			throw new SemanticException(line);
+		return INT;
+	}
 }
