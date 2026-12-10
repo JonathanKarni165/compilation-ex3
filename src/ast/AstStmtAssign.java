@@ -24,7 +24,15 @@ public class AstStmtAssign extends AstStmt
 
 	public Type semantMe()
 	{
-		// TODO
+		Type varType = var.semantMe();
+		Type expType = exp.semantMe();
+
+		boolean isAssignable = TypeUtils.isAssignable(varType, expType);
+
+		if (!isAssignable)
+			throw new SemanticException(line);
+
+		
 		return null;
 	}
 }

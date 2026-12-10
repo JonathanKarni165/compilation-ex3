@@ -26,6 +26,10 @@ public class SymbolTable
 	private SymbolTableEntry[] table = new SymbolTableEntry[hashArraySize];
 	private SymbolTableEntry top;
 	private int topIndex = 0;
+	public Type currentFunctionReturnType = null;
+	/* The class whose members are being declared, or null outside a class. */
+	/* Set by AstClassDec.                                                  */
+	public TypeClass currentClass = null;
 	
 	/**************************************************************/
 	/* A very primitive hash function for exposition purposes ... */

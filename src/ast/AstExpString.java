@@ -23,6 +23,6 @@ public class AstExpString extends AstExp
 	public Type semantMe()
 	{
 		// TODO
-		return null;
+		return TypeString.getInstance();
 	}
 }

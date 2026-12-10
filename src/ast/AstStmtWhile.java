@@ -24,7 +24,14 @@ public class AstStmtWhile extends AstStmt
 
 	public Type semantMe()
 	{
-		// TODO
+		SymbolTable.getInstance().beginScope();
+		Type condType = cond.semantMe();
+		if (condType != TypeInt.getInstance())
+			throw new SemanticException(line);
+
+		body.semantMe();
+		SymbolTable.getInstance().endScope();
+
 		return null;
 	}
 }

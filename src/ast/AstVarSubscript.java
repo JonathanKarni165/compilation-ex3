@@ -24,7 +24,10 @@ public class AstVarSubscript extends AstVar
 
 	public Type semantMe()
 	{
-		// TODO
-		return null;
+		Type t1 = var.semantMe();
+		Type t2 = subscript.semantMe();
+		if (t2 != TypeInt.getInstance() || !t1.isArray())
+			throw new SemanticException(line);
+		return ((TypeArray)t1).elemType;
 	}
 }

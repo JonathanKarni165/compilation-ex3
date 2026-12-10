@@ -22,7 +22,7 @@ public class AstStmtReturn extends AstStmt
 
 	public Type semantMe()
 	{
-		// TODO
+		Type returnType = 
 		return null;
 	}
 }

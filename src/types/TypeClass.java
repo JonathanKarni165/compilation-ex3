@@ -53,6 +53,32 @@ public class TypeClass extends Type
 		return null;
 	}
 
+	/* May this class declare a FIELD called 'name'?                              */
+	/* No if the name is already used by any member of this class or a superclass */
+	/* (field or method): no duplicates, and no shadowing.                        */
+	public boolean canDeclareField(String name)
+	{
+		return findMember(name) == null;
+	}
+
+	/* May this class declare a METHOD called 'name' with signature 'func'?       */
+	/*  - not if this class already has a member with that name (overloading,     */
+	/*    or a field and a method sharing a name);                                */
+	/*  - if a superclass has that name it must be a method with exactly the      */
+	/*    same signature (a legal override); an inherited field is never ok.      */
+	public boolean canDeclareMethod(String name, TypeFunction func)
+	{
+		if (findOwnMember(name) != null)
+			return false;
+
+		Type inherited = (father == null) ? null : father.findMember(name);
+		if (inherited == null)
+			return true;
+
+		return inherited instanceof TypeFunction
+			&& TypeUtils.sameSignature(func, (TypeFunction) inherited);
+	}
+
 	/* The method 'name' (own or inherited), or null if absent or it is a field. */
 	public TypeFunction findMethod(String name)
 	{

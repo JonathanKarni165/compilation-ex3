@@ -34,6 +34,25 @@ public class TypeUtils
 		return false;
 	}
 
+	/* Do two functions have exactly the same signature? Used for method overriding: */
+	/* same return type, same number of parameters, same parameter types in order.   */
+	/* Types are compared with ==, so a subclass in place of a parameter is NOT ok.  */
+	public static boolean sameSignature(TypeFunction a, TypeFunction b)
+	{
+		if (a.returnType != b.returnType) return false;
+
+		TypeList x = a.params, y = b.params;
+		while (x != null && y != null)
+		{
+			if (x.head != y.head) return false;
+			x = x.tail;
+			y = y.tail;
+		}
+
+		/* both must end together, otherwise the parameter counts differ */
+		return x == null && y == null;
+	}
+
 	/* Can 'a = b' be tested for equality? Legal in either direction. */
 	public static boolean isComparable(Type a, Type b)
 	{

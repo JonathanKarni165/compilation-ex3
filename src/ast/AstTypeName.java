@@ -20,7 +20,9 @@ public class AstTypeName extends AstType
 
 	public Type semantMe()
 	{
-		// TODO
-		return null;
+		Type t = SymbolTable.getInstance().find(name);
+		if (t == null)
+			throw new SemanticException(line);
+		return t;
 	}
 }

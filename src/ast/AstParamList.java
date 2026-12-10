@@ -24,9 +24,31 @@ public class AstParamList extends AstNode
 		printChild(tail);
 	}
 
+	/* Declares the parameters in the current (function) scope.         */
+	/* Must be called right after the function's beginScope().          */
 	public Type semantMe()
 	{
-		// TODO
+		SymbolTable table = SymbolTable.getInstance();
+
+		/* duplicate parameter name */
+		if (table.findInCurrentScope(name))
+			throw new SemanticException(line);
+
+		/* The type was already checked (and void rejected) by getTypes(). */
+		table.enter(name, type.semantMe());
+
+		if (tail != null)
+			tail.semantMe();
 		return null;
+	}
+
+	public TypeList getTypes()
+	{
+		Type t = type.semantMe();
+		if (t == TypeVoid.getInstance())
+			throw new SemanticException(line);
+
+		TypeList rest = (tail == null) ? null : tail.getTypes();
+		return new TypeList(t, rest);
 	}
 }
